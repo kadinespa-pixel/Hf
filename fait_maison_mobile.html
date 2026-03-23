@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fait Maison">
+<meta name="theme-color" content="#C85A30">
+<link rel="manifest" href="manifest.json">
+<title>Fait Maison</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --cream: #FAF7F2;
+  --warm: #F3EDE3;
+  --terra: #C85A30;
+  --terra-dark: #993C1D;
+  --sage: #3B6D11;
+  --sage-light: #97C459;
+  --text: #1E1D1B;
+  --muted: #6B6860;
+  --light: #9A9890;
+  --border: rgba(30,29,27,0.10);
+  --white: #FFFFFF;
+  --amber: #D4820F;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 64px;
+  --tab-h: 68px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP NAV ── */
+.top-nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--terra);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.logo-dot { width: 7px; height: 7px; background: var(--terra); border-radius: 50%; }
+.nav-icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+/* ── SCROLL CONTAINER ── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px);
+}
+
+/* ── BOTTOM TAB BAR ── */
+.tab-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--tab-h) + var(--safe-bottom));
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+  z-index: 100;
+}
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+}
+.tab-icon {
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  transition: transform 0.15s;
+}
+.tab-item.active .tab-icon { transform: scale(1.1); }
+.tab-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--light);
+  transition: color 0.15s;
+}
+.tab-item.active .tab-label { color: var(--terra); }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; animation: slideUp 0.25s ease; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(160deg, #FDF0E8 0%, #FAF7F2 70%);
+  padding: 28px 20px 24px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: white; border: 1px solid var(--border);
+  border-radius: 50px; padding: 5px 12px;
+  font-size: 11px; font-weight: 500; color: var(--terra);
+  margin-bottom: 16px;
+}
+.hero-badge span { width: 5px; height: 5px; background: var(--sage-light); border-radius: 50%; display: inline-block; }
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.hero h1 em { font-style: italic; color: var(--terra); }
+.hero p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.hero-btn {
+  display: block; width: 100%;
+  background: var(--terra); color: white;
+  border: none; border-radius: 14px;
+  padding: 15px; font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 500;
+  cursor: pointer; text-align: center;
+  transition: background 0.2s;
+}
+.hero-btn:active { background: var(--terra-dark); }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: flex;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+}
+.stat { flex: 1; text-align: center; }
+.stat + .stat { border-left: 1px solid var(--border); }
+.stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700;
+  color: var(--terra);
+}
+.stat-l { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+/* ── SECTION ── */
+.section { padding: 20px; }
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700;
+  margin-bottom: 6px;
+}
+.section-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+
+/* ── FILTERS ── */
+.filters {
+  display: flex; gap: 8px;
+  overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  padding: 7px 14px; border-radius: 50px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.chip.active { background: var(--terra); border-color: var(--terra); color: white; }
+
+/* ── DISH CARDS ── */
+.dishes-list { display: flex; flex-direction: column; gap: 14px; }
+
+.dish-card {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s;
+  display: flex;
+  flex-direction: column;
+}
+.dish-card:active { transform: scale(0.985); }
+
+.dish-img-row {
+  position: relative;
+  height: 160px;
+  background: var(--warm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 72px;
+}
+.badge-bio {
+  position: absolute; top: 10px; left: 10px;
+  background: white; border-radius: 50px;
+  padding: 3px 9px; font-size: 10px; font-weight: 500;
+  color: var(--sage); border: 1px solid rgba(59,109,17,0.2);
+  display: flex; align-items: center; gap: 3px;
+}
+.badge-bio-dot { width: 4px; height: 4px; background: var(--sage-light); border-radius: 50%; }
+.badge-slots {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--terra); color: white;
+  border-radius: 50px; padding: 3px 9px;
+  font-size: 10px; font-weight: 500;
+}
+
+.dish-body { padding: 14px; }
+.dish-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.dish-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 600;
+  flex: 1; padding-right: 8px;
+  line-height: 1.3;
+}
+.dish-price { font-size: 17px; font-weight: 500; color: var(--terra); flex-shrink: 0; }
+.dish-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+
+.dish-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+.tag {
+  background: var(--warm); border-radius: 6px;
+  padding: 3px 7px; font-size: 10px; color: var(--muted);
+}
+
+.dish-footer {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.chef-row-info { display: flex; align-items: center; gap: 8px; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500; color: white;
+}
+.chef-nm { font-size: 12px; font-weight: 500; }
+.chef-loc { font-size: 10px; color: var(--light); }
+.rating { font-size: 12px; }
+.rating-val { font-weight: 500; }
+.rating-cnt { color: var(--light); font-size: 10px; }
+
+.btn-reserve {
+  display: block; width: 100%;
+  background: var(--terra); color: white;
+  border: none; border-radius: 10px;
+  padding: 13px; margin-top: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  cursor: pointer; text-align: center;
+  transition: background 0.15s;
+}
+.btn-reserve:active { background: var(--terra-dark); }
+
+/* ── CHEF PAGE ── */
+.chef-header {
+  background: var(--white);
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.chef-big-avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 600; color: white;
+  margin: 0 auto 12px;
+}
+.chef-big-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700; margin-bottom: 4px;
+}
+.chef-big-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+.chef-bio { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+.chef-stats {
+  display: flex; justify-content: center; gap: 24px;
+}
+.cs { text-align: center; }
+.cs-n { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--terra); }
+.cs-l { font-size: 10px; color: var(--muted); }
+
+/* ── TRACE CARDS ── */
+.trace-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.trace-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.trace-ico {
+  width: 34px; height: 34px; background: #EAF3DE;
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-size: 16px;
+}
+.trace-name { font-size: 14px; font-weight: 500; }
+.trace-origin { font-size: 11px; color: var(--muted); }
+.trace-row {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--cream); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px;
+}
+.trace-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.trace-place { flex: 1; font-weight: 500; }
+.cert {
+  font-size: 10px; background: #EAF3DE;
+  color: var(--sage); padding: 2px 7px; border-radius: 50px;
+}
+
+/* ── REVIEWS ── */
+.review-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px; margin-bottom: 10px;
+}
+.rv-top { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.rv-user { display: flex; align-items: center; gap: 8px; }
+.rv-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--warm); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; color: var(--muted);
+}
+.rv-name { font-size: 13px; font-weight: 500; }
+.rv-date { font-size: 10px; color: var(--light); }
+.rv-stars { color: var(--amber); font-size: 12px; }
+.rv-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── BECOME PAGE ── */
+.become-hero {
+  background: linear-gradient(160deg, #FDF0E8 0%, #FFF8F5 100%);
+  padding: 28px 20px 24px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.become-hero h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700; margin-bottom: 10px;
+}
+.become-hero p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+
+.earnings-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px; margin: 0 20px 20px; text-align: center;
+}
+.earn-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.earn-amount {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px; font-weight: 700; color: var(--terra);
+}
+.earn-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+.slider-group { margin-bottom: 14px; }
+.slider-label {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: var(--muted); margin-bottom: 6px;
+}
+.slider-val { font-weight: 500; color: var(--text); }
+input[type=range] {
+  width: 100%; height: 4px; -webkit-appearance: none;
+  background: var(--warm); border-radius: 2px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--terra); cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+
+.steps-list { padding: 0 20px 8px; }
+.step-item {
+  display: flex; gap: 14px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px; margin-bottom: 10px;
+  align-items: flex-start;
+}
+.step-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--terra); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+.step-content .step-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.step-content .step-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* ── MODAL / BOTTOM SHEET ── */
+.sheet-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(30,29,27,0.5); z-index: 200;
+  align-items: flex-end;
+}
+.sheet-bg.open { display: flex; }
+.sheet {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  width: 100%; max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+}
+.sheet-handle {
+  width: 36px; height: 4px; background: var(--border);
+  border-radius: 2px; margin: 0 auto 20px;
+}
+.sheet-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--warm); border: none;
+  font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.sheet-dish-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; margin-bottom: 4px;
+}
+.sheet-chef { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 500; margin-bottom: 5px; display: block; }
+.form-select {
+  width: 100%; border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  color: var(--text); background: var(--cream); outline: none;
+}
+.total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0; border-top: 1px solid var(--border); margin-bottom: 14px;
+}
+.total-label { font-size: 13px; color: var(--muted); }
+.total-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700; color: var(--terra);
+}
+.success-wrap { text-align: center; padding: 24px 0; }
+.success-emoji { font-size: 52px; margin-bottom: 12px; }
+.success-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; margin-bottom: 8px;
+}
+.success-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* Avatar colors */
+.av1 { background: var(--sage); }
+.av2 { background: var(--terra); }
+.av3 { background: #BA7517; }
+.av4 { background: #534AB7; }
+.av5 { background: #0F6E56; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-nav">
+  <div class="logo"><div class="logo-dot"></div>Fait Maison</div>
+  <div style="display:flex;gap:8px;">
+    <div class="nav-icon-btn">🔍</div>
+    <div class="nav-icon-btn">👤</div>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area" id="scroll-area">
+
+  <!-- PAGE DÉCOUVRIR -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-badge"><span></span>Cuisine locale & authentique</div>
+      <h1>Des plats <em>faits maison</em> près de chez vous</h1>
+      <p>Des cuisiniers passionnés, des ingrédients traçables, un lien humain à chaque repas.</p>
+      <button class="hero-btn" onclick="document.getElementById('scroll-area').scrollBy({top:300,behavior:'smooth'})">Explorer les plats du jour →</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n">142</div><div class="stat-l">cuisiniers</div></div>
+      <div class="stat"><div class="stat-n">4.8★</div><div class="stat-l">note moy.</div></div>
+      <div class="stat"><div class="stat-n">28</div><div class="stat-l">quartiers</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Cette semaine</div>
+      <div class="section-sub">Réservez avant épuisement — 1 à 2 plats par cuisinier</div>
+      <div class="filters">
+        <button class="chip active" onclick="filterDishes(this,'all')">Tous</button>
+        <button class="chip" onclick="filterDishes(this,'vegetarien')">Végétarien</button>
+        <button class="chip" onclick="filterDishes(this,'maison')">Fait aujourd'hui</button>
+        <button class="chip" onclick="filterDishes(this,'bio')">Bio</button>
+        <button class="chip" onclick="filterDishes(this,'moins5km')">— 5 km</button>
+      </div>
+      <div class="dishes-list" id="dishes-list"></div>
+    </div>
+  </div>
+
+  <!-- PAGE CUISINIER -->
+  <div id="page-chef" class="page">
+    <div class="chef-header">
+      <div class="chef-big-avatar av1">MF</div>
+      <div class="chef-big-name">Marie Fontaine</div>
+      <div class="chef-big-sub">📍 Montrouge · Cuisine française & provençale</div>
+      <div class="chef-bio">Ancienne restauratrice reconvertie, je cuisine avec amour depuis 20 ans. Je m'approvisionne chaque matin au marché de Montrouge.</div>
+      <div class="chef-stats">
+        <div class="cs"><div class="cs-n">4.9</div><div class="cs-l">Note</div></div>
+        <div class="cs"><div class="cs-n">87</div><div class="cs-l">Avis</div></div>
+        <div class="cs"><div class="cs-n">312</div><div class="cs-l">Plats</div></div>
+        <div class="cs"><div class="cs-n">8 mois</div><div class="cs-l">Membre</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ses plats</div>
+      <div class="dishes-list" id="chef-dishes"></div>
+    </div>
+
+    <div class="section" style="padding-top:0;">
+      <div class="section-title">Traçabilité</div>
+      <div class="section-sub">Origine de chaque ingrédient</div>
+      <div id="trace-list"></div>
+    </div>
+
+    <div class="section" style="padding-top:0;">
+      <div class="section-title">Avis clients</div>
+      <div id="reviews-list"></div>
+    </div>
+  </div>
+
+  <!-- PAGE CUISINER -->
+  <div id="page-become" class="page">
+    <div class="become-hero">
+      <h2>Cuisinez.<br>Gagnez. Régalez.</h2>
+      <p>Transformez votre passion en revenu complémentaire. À votre rythme.</p>
+      <button class="hero-btn" onclick="alert('Inscription bientôt disponible !')">Commencer gratuitement</button>
+    </div>
+
+    <div style="padding:20px 0 8px;">
+      <div style="text-align:center;font-family:'Playfair Display',serif;font-size:16px;color:var(--muted);margin-bottom:12px;">Vos revenus estimés</div>
+      <div class="earnings-card">
+        <div class="earn-label">Revenu par semaine</div>
+        <div class="earn-amount" id="earn-amount">96 €</div>
+        <div class="earn-sub"><span id="earn-p">12</span> portions × <span id="earn-pr">8</span> €</div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Portions / semaine</span><span class="slider-val" id="sv-p">12</span></div>
+          <input type="range" min="4" max="30" value="12" oninput="updateEarnings(this,'portions')">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Prix par portion</span><span class="slider-val" id="sv-pr">8 €</span></div>
+          <input type="range" min="6" max="18" value="8" oninput="updateEarnings(this,'price')">
+        </div>
+      </div>
+    </div>
+
+    <div class="steps-list" id="steps-list"></div>
+  </div>
+
+</div><!-- end scroll-area -->
+
+<!-- BOTTOM TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-item active" onclick="showPage('home',this)">
+    <div class="tab-icon">🏠</div>
+    <div class="tab-label">Découvrir</div>
+  </button>
+  <button class="tab-item" onclick="showPage('chef',this)">
+    <div class="tab-icon">👨‍🍳</div>
+    <div class="tab-label">Cuisinier</div>
+  </button>
+  <button class="tab-item" onclick="showPage('become',this)">
+    <div class="tab-icon">✨</div>
+    <div class="tab-label">Cuisiner</div>
+  </button>
+</div>
+
+<!-- BOTTOM SHEET RÉSERVATION -->
+<div class="sheet-bg" id="sheet-bg" onclick="closeSheet(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="document.getElementById('sheet-bg').classList.remove('open')">✕</button>
+    <div id="sheet-content"></div>
+  </div>
+</div>
+
+<script>
+const dishes = [
+  { id:1, emoji:"🥘", name:"Bœuf bourguignon maison", desc:"Mijoté 4h, pommes de terre grenaille", price:12, chef:"Marie F.", initials:"MF", avClass:"av1", dist:"3.2 km", rating:4.9, reviews:42, slots:4, tags:["viande","mijoté","français"], cats:["maison"] },
+  { id:2, emoji:"🫕", name:"Curry de légumes thaï", desc:"Lait de coco, légumes de saison, riz jasmin", price:9, chef:"Anh T.", initials:"AT", avClass:"av2", dist:"1.8 km", rating:4.8, reviews:28, slots:6, tags:["végétarien","épicé","thaï"], cats:["vegetarien","bio"] },
+  { id:3, emoji:"🍝", name:"Lasagnes ricotta & épinards", desc:"Pâtes fraîches, sauce tomate maison", price:10, chef:"Sofia R.", initials:"SR", avClass:"av3", dist:"4.1 km", rating:4.7, reviews:19, slots:2, tags:["végétarien","pâtes","italien"], cats:["vegetarien","moins5km"] },
+  { id:4, emoji:"🍲", name:"Tajine d'agneau aux pruneaux", desc:"Amandes grillées, couscous de blé", price:13, chef:"Fatima B.", initials:"FB", avClass:"av4", dist:"2.4 km", rating:5.0, reviews:67, slots:3, tags:["agneau","marocain","mijoté"], cats:["bio","moins5km"] },
+  { id:5, emoji:"🍱", name:"Bowl protéiné & légumes rôtis", desc:"Quinoa, feta, légumes de saison bio", price:8, chef:"Lucas M.", initials:"LM", avClass:"av5", dist:"0.9 km", rating:4.6, reviews:11, slots:8, tags:["végétarien","healthy","bio"], cats:["vegetarien","bio","moins5km","maison"] },
+  { id:6, emoji:"🐟", name:"Dos de cabillaud & risotto", desc:"Cabillaud de la criée, parmesan affiné", price:14, chef:"Pierre D.", initials:"PD", avClass:"av1", dist:"5.8 km", rating:4.9, reviews:33, slots:5, tags:["poisson","risotto","italien"], cats:["bio"] },
+];
+
+const traces = [
+  { icon:"🥕", name:"Carottes", origin:"Marché de Montrouge", cert:"AB — bio", color:"#D4820F" },
+  { icon:"🐄", name:"Bœuf charolais", origin:"Ferme Leroy, Seine-et-Marne", cert:"Label Rouge", color:"#C85A30" },
+  { icon:"🌿", name:"Herbes fraîches", origin:"Jardin personnel", cert:"Artisanal", color:"#3B6D11" },
+  { icon:"🧅", name:"Oignons rouges", origin:"AMAP Île-de-France", cert:"AB — bio", color:"#BA7517" },
+];
+
+const reviews = [
+  { initials:"CL", name:"Claire L.", date:"il y a 3 jours", rating:5, text:"Un vrai délice, ça m'a rappelé les plats de ma grand-mère. La sauce était parfaitement équilibrée." },
+  { initials:"TM", name:"Thomas M.", date:"il y a 1 semaine", rating:5, text:"Marie est une vraie cuisinière. La traçabilité des ingrédients m'a convaincu d'essayer." },
+  { initials:"AS", name:"Amélie S.", date:"il y a 2 semaines", rating:4, text:"Très bon rapport qualité-prix. Le plat était encore chaud à la livraison." },
+];
+
+const steps = [
+  { n:"1", title:"Créez votre profil", desc:"Partagez votre histoire, votre cuisine et vos certifications." },
+  { n:"2", title:"Proposez un plat", desc:"Décrivez la recette et l'origine de vos ingrédients. Max 2 plats/semaine." },
+  { n:"3", title:"Les clients réservent", desc:"Vous recevez les commandes et préparez le jour J." },
+  { n:"4", title:"Récoltez les avis", desc:"Chaque note renforce votre réputation sur la plateforme." },
+];
+
+function dishCard(d) {
+  const bio = d.cats.includes('bio');
+  return `<div class="dish-card" onclick="openSheet(${d.id})">
+    <div class="dish-img-row">
+      <span>${d.emoji}</span>
+      ${bio ? `<div class="badge-bio"><div class="badge-bio-dot"></div>Bio</div>` : ''}
+      <div class="badge-slots">${d.slots} places</div>
+    </div>
+    <div class="dish-body">
+      <div class="dish-top">
+        <div class="dish-name">${d.name}</div>
+        <div class="dish-price">${d.price} €</div>
+      </div>
+      <div class="dish-desc">${d.desc}</div>
+      <div class="dish-tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="dish-footer">
+        <div class="chef-row-info">
+          <div class="avatar ${d.avClass}">${d.initials}</div>
+          <div><div class="chef-nm">${d.chef}</div><div class="chef-loc">📍 ${d.dist}</div></div>
+        </div>
+        <div class="rating"><span style="color:var(--amber)">★</span> <span class="rating-val">${d.rating}</span> <span class="rating-cnt">(${d.reviews})</span></div>
+      </div>
+      <button class="btn-reserve" onclick="openSheet(${d.id});event.stopPropagation()">Réserver ma portion</button>
+    </div>
+  </div>`;
+}
+
+function filterDishes(el, cat) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const list = document.getElementById('dishes-list');
+  const filtered = cat === 'all' ? dishes : dishes.filter(d => d.cats.includes(cat));
+  list.innerHTML = filtered.map(dishCard).join('');
+}
+
+function renderChefPage() {
+  document.getElementById('chef-dishes').innerHTML = dishes.slice(0,2).map(dishCard).join('');
+  document.getElementById('trace-list').innerHTML = traces.map(t => `
+    <div class="trace-card">
+      <div class="trace-top">
+        <div class="trace-ico">${t.icon}</div>
+        <div><div class="trace-name">${t.name}</div><div class="trace-origin">${t.origin}</div></div>
+      </div>
+      <div class="trace-row">
+        <div class="trace-dot" style="background:${t.color}"></div>
+        <div class="trace-place">${t.origin}</div>
+        <div class="cert">${t.cert}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('reviews-list').innerHTML = reviews.map(r => `
+    <div class="review-card">
+      <div class="rv-top">
+        <div class="rv-user">
+          <div class="rv-avatar">${r.initials}</div>
+          <div><div class="rv-name">${r.name}</div><div class="rv-date">${r.date}</div></div>
+        </div>
+        <div class="rv-stars">${'★'.repeat(r.rating)}</div>
+      </div>
+      <div class="rv-text">${r.text}</div>
+    </div>`).join('');
+}
+
+function renderBecomePage() {
+  document.getElementById('steps-list').innerHTML = steps.map(s => `
+    <div class="step-item">
+      <div class="step-num">${s.n}</div>
+      <div class="step-content">
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+let earnP = 12, earnPr = 8;
+function updateEarnings(el, type) {
+  if (type === 'portions') { earnP = parseInt(el.value); document.getElementById('sv-p').textContent = earnP; }
+  else { earnPr = parseInt(el.value); document.getElementById('sv-pr').textContent = earnPr + ' €'; }
+  document.getElementById('earn-p').textContent = earnP;
+  document.getElementById('earn-pr').textContent = earnPr;
+  document.getElementById('earn-amount').textContent = (earnP * earnPr) + ' €';
+}
+
+function openSheet(id) {
+  const d = dishes.find(x => x.id === id);
+  document.getElementById('sheet-content').innerHTML = `
+    <div class="sheet-dish-name">${d.name}</div>
+    <div class="sheet-chef">Par ${d.chef} · ${d.dist} · ⭐ ${d.rating}</div>
+    <div class="form-group">
+      <label class="form-label">Nombre de portions</label>
+      <select class="form-select" id="sheet-qty" onchange="updateTotal(${d.price})">
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Jour de retrait</label>
+      <select class="form-select">
+        <option>Jeudi 27 mars</option><option>Vendredi 28 mars</option><option>Samedi 29 mars</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mode</label>
+      <select class="form-select">
+        <option>Retrait chez le cuisinier</option><option>Livraison (+2 €)</option>
+      </select>
+    </div>
+    <div class="total-row">
+      <div class="total-label">Total</div>
+      <div class="total-price" id="sheet-total">${d.price} €</div>
+    </div>
+    <button class="btn-reserve" onclick="confirmSheet('${d.name}','${d.chef}')">Confirmer la réservation</button>`;
+  document.getElementById('sheet-bg').classList.add('open');
+}
+
+function updateTotal(price) {
+  const qty = parseInt(document.getElementById('sheet-qty').value);
+  document.getElementById('sheet-total').textContent = (qty * price) + ' €';
+}
+
+function closeSheet(e) {
+  if (e.target === document.getElementById('sheet-bg')) document.getElementById('sheet-bg').classList.remove('open');
+}
+
+function confirmSheet(name, chef) {
+  document.getElementById('sheet-content').innerHTML = `
+    <div class="success-wrap">
+      <div class="success-emoji">🎉</div>
+      <div class="success-title">Réservation confirmée !</div>
+      <div class="success-sub"><strong>${name}</strong><br>réservé chez <strong>${chef}</strong><br><br>Vous recevrez un rappel la veille. Bon appétit ! 🍽️</div>
+    </div>`;
+}
+
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('scroll-area').scrollTo(0, 0);
+  if (page === 'chef') renderChefPage();
+  if (page === 'become') renderBecomePage();
+}
+
+// Init
+document.getElementById('dishes-list').innerHTML = dishes.map(dishCard).join('');
+renderBecomePage();
+</script>
+</body>
+</html>
